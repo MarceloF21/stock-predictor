@@ -1,30 +1,35 @@
-PLTR, ORCL, COIN LSTM Stock Predictor
-This project implements an LSTM-based stock price forecasting model for PLTR, ORCL, and COIN, followed by portfolio optimization.
-Model Overview
+# LSTM equity forecasting
 
-Data Acquisition: Historical closing prices from 2020 via yfinance API.
-Preprocessing: MinMaxScaler normalization; sequences of 60 timesteps for training.
-LSTM Architecture: Two stacked LSTM layers (50 units each), Dense output layer. Trained with Adam optimizer, MSE loss, 10 epochs.
-Forecasting: Iterative 30-business-day predictions using autoregressive updates.
-Optimization: SciPy minimize for mean-variance portfolio (minimize risk subject to unit sum weights).
+**Marcelo Farez · Python, TensorFlow/Keras, scikit-learn and SciPy**
 
-Key Results
-Optimal weights: PLTR 14%, ORCL 82%, COIN 4%.
-Annualized return: 0.44; Volatility: 0.37.
+[Open the notebook](PLTR_ORCL_COIN_LSTM_Optimizer_py.ipynb) · [Research portfolio](https://github.com/MarceloF21)
 
+This exploratory notebook asks two separate questions. How can a recurrent neural network generate a 30-business-day price path? How would a minimum-variance portfolio allocate capital among the same three stocks?
 
-Tech Stack
+## What the optimization produced
 
-Python 3.12
-TensorFlow/Keras (LSTM)
-Pandas/NumPy (data handling)
-Matplotlib (visualization)
-Scikit-learn (scaling)
-SciPy (optimization)
-yfinance (data fetch)
+| Equity | Portfolio weight |
+|---|---:|
+| Oracle (ORCL) | 81.82% |
+| Palantir (PLTR) | 14.06% |
+| Coinbase (COIN) | 4.12% |
 
-Run Instructions
+The saved run reports an annualized historical return of 44% and volatility of 37%. The allocation relies on **historical return covariance**. The optimizer does not use the LSTM forecasts. Oracle alone accounts for more than four-fifths of the portfolio.
 
-Clone: git clone https://github.com/MarceloF21/stock-predictor.git
-In Colab/Jupyter: !pip install yfinance pandas numpy scikit-learn tensorflow matplotlib scipy
-Execute notebook cells sequentially.
+## How the forecast works
+
+Each model takes 60 scaled closing prices as input. Two 50-unit LSTM layers feed a dense output layer. After ten training epochs, each predicted price enters the next input window, so errors can accumulate across the forecast horizon.
+
+## What remains untested
+
+The notebook illustrates forecast generation. It does not establish predictive accuracy. A follow-up test should reserve the most recent observations, fit each scaler on training data only and compare forecast errors with a baseline that repeats the last observed price.
+
+## Run the notebook
+
+In a fresh Jupyter or Colab environment, install the dependencies and run the cells in order.
+
+```python
+%pip install yfinance pandas numpy scikit-learn tensorflow matplotlib scipy
+```
+
+Price downloads and model initialization can change the results between runs.
